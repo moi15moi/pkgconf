@@ -302,6 +302,239 @@ jobs:
           fi
           meson test -v -C _build
 
+  vmactions:
+    needs: dist-meson
+    name: vmactions (${{ matrix.os }} ${{ matrix.release }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        # Wrapper installed by the vmactions "Start VM" step below; it runs
+        # each step inside the VM from $GITHUB_WORKSPACE.
+        shell: vm {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: almalinux
+            release: "10"
+            prepare: |
+              dnf install -y gcc 'dnf-command(config-manager)'
+              dnf config-manager --set-enabled crb
+              dnf install -y meson
+
+          - os: dragonflybsd
+            release: "6.4.2"
+            prepare: pkg install -y meson
+
+          - os: ghostbsd
+            release: "26.2"
+            prepare: |
+              pkg install -y meson
+              command -v cc >/dev/null 2>&1 || pkg install -y gcc
+
+          - os: hardenedbsd
+            release: "15"
+            prepare: pkg install -y meson
+
+          - os: hurd
+            release: "2025"
+            prepare: |
+              apt-get update
+              apt-get install -y build-essential meson
+
+          - os: hyprbsd
+            release: "15.1"
+            prepare: pkg install -y meson
+
+          - os: midnightbsd
+            release: "4.1.0"
+            # mport exits 1 on harmless warnings; a real failure shows up in
+            # the build step.
+            prepare: mport install meson || true
+
+          - os: nextbsd
+            release: "continuous"
+            prepare: |
+              pkg install -y meson
+              command -v cc >/dev/null 2>&1 || pkg install -y gcc
+
+          - os: openeuler
+            release: "26.09"
+            prepare: dnf install -y gcc meson
+
+          - os: openindiana
+            release: "202610-build"
+            # pkg exits 4 when everything is already installed.
+            prepare: pkg install developer/build/meson developer/build/ninja || test $? -eq 4
+
+          # OPNsense's package repository has no meson or ninja, but its base
+          # system ships a C compiler and make, so use Makefile.lite.
+          - os: opnsense
+            release: "26.7"
+            lite: true
+
+          - os: rockylinux
+            release: "10"
+            prepare: |
+              dnf install -y gcc 'dnf-command(config-manager)'
+              dnf config-manager --set-enabled crb
+              dnf install -y meson
+
+          - os: solaris
+            # The -gcc image comes with gcc and ninja preinstalled.
+            release: "11.4-gcc"
+            prepare: pkg install --accept developer/build/meson || test $? -eq 4
+
+          - os: tribblix
+            release: "0m41.1"
+            # The develop overlay provides gcc, make, meson and ninja.
+            prepare: zap install-overlay develop
+
+    steps:
+      - name: Download dist tarball
+        uses: actions/download-artifact@v8
+        with:
+          name: dist-tarball
+          path: _dist
+
+      - name: Extract dist tarball
+        shell: bash
+        run: tar xf _dist/pkgconf-dist.tar.gz --strip-components=1
+
+      # `uses:` cannot come from the matrix, so there is one step per OS.
+      - name: Start VM on almalinux
+        if: matrix.os == 'almalinux'
+        uses: vmactions/almalinux-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on dragonflybsd
+        if: matrix.os == 'dragonflybsd'
+        uses: vmactions/dragonflybsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on ghostbsd
+        if: matrix.os == 'ghostbsd'
+        uses: vmactions/ghostbsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on hardenedbsd
+        if: matrix.os == 'hardenedbsd'
+        uses: vmactions/hardenedbsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on hurd
+        if: matrix.os == 'hurd'
+        uses: vmactions/hurd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on hyprbsd
+        if: matrix.os == 'hyprbsd'
+        uses: vmactions/hyprbsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on midnightbsd
+        if: matrix.os == 'midnightbsd'
+        uses: vmactions/midnightbsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on nextbsd
+        if: matrix.os == 'nextbsd'
+        uses: vmactions/nextbsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on openeuler
+        if: matrix.os == 'openeuler'
+        uses: vmactions/openeuler-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on openindiana
+        if: matrix.os == 'openindiana'
+        uses: vmactions/openindiana-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on opnsense
+        if: matrix.os == 'opnsense'
+        uses: vmactions/opnsense-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          custom-shell-name: vm
+
+      - name: Start VM on rockylinux
+        if: matrix.os == 'rockylinux'
+        uses: vmactions/rockylinux-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on solaris
+        if: matrix.os == 'solaris'
+        uses: vmactions/solaris-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Start VM on tribblix
+        if: matrix.os == 'tribblix'
+        uses: vmactions/tribblix-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          prepare: ${{ matrix.prepare }}
+          custom-shell-name: vm
+
+      - name: Build
+        if: ${{ !matrix.lite }}
+        run: |
+          meson setup _build -Dwerror=true
+          meson compile -C _build
+
+      - name: Run tests
+        if: ${{ !matrix.lite }}
+        run: |
+          meson test -v -C _build
+
+      - name: Build (Makefile.lite)
+        if: ${{ matrix.lite }}
+        run: |
+          make -f Makefile.lite PKG_DEFAULT_PATH="/usr/local/libdata/pkgconfig:/usr/libdata/pkgconfig" SYSTEM_LIBDIR="/usr/lib" SYSTEM_INCLUDEDIR="/usr/include"
+
+      - name: Run tests (Makefile.lite)
+        if: ${{ matrix.lite }}
+        run: |
+          make -f Makefile.lite PKG_DEFAULT_PATH="/usr/local/libdata/pkgconfig:/usr/libdata/pkgconfig" SYSTEM_LIBDIR="/usr/lib" SYSTEM_INCLUDEDIR="/usr/include" check
+
   debian-meson:
     needs: dist-meson
     runs-on: ubuntu-latest
