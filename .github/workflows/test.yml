@@ -335,7 +335,14 @@ jobs:
 
           - os: hardenedbsd
             release: "15"
-            prepare: pkg install -y meson
+            # With RTLD hardening on (the default), ld-elf.so.1 ignores
+            # LD_LIBRARY_PATH and does not expand $ORIGIN in rpaths, so test
+            # binaries can't find the libpkgconf built in _build. Turn it off
+            # for this VM.
+            prepare: |
+              pkg install -y meson
+              sysctl hardening.harden_rtld=0
+              echo 'hardening.harden_rtld=0' >> /etc/sysctl.conf
 
           - os: hurd
             release: "2025"
