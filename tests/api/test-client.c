@@ -125,7 +125,7 @@ test_client_error_handler_fires(void)
 
 	pkgconf_client_set_error_handler(client, capture_handler, NULL);
 
-	TEST_ASSERT_EQ(pkgconf_client_get_error_handler(client), capture_handler);
+	TEST_ASSERT_TRUE(pkgconf_client_get_error_handler(client) == capture_handler);
 
 	pkgconf_error(client, "test error: %d", 42);
 
@@ -143,7 +143,7 @@ test_client_warn_handler_fires(void)
 
 	pkgconf_client_set_warn_handler(client, capture_handler, NULL);
 
-	TEST_ASSERT_EQ(pkgconf_client_get_warn_handler(client), capture_handler);
+	TEST_ASSERT_TRUE(pkgconf_client_get_warn_handler(client) == capture_handler);
 
 	pkgconf_warn(client, "test warning: %s", "hello");
 
@@ -162,7 +162,7 @@ test_client_trace_handler_fires(void)
 
 	pkgconf_client_set_trace_handler(client, capture_handler, NULL);
 
-	TEST_ASSERT_EQ(pkgconf_client_get_trace_handler(client), capture_handler);
+	TEST_ASSERT_TRUE(pkgconf_client_get_trace_handler(client) == capture_handler);
 
 	PKGCONF_TRACE(client, "trace message: %d", 7);
 
@@ -192,7 +192,7 @@ test_client_unveil_handler_installation(void)
 	pkgconf_client_t *client = test_client_new();
 
 	pkgconf_client_set_unveil_handler(client, unveil_capture_handler);
-	TEST_ASSERT_EQ(pkgconf_client_get_unveil_handler(client), unveil_capture_handler);
+	TEST_ASSERT_TRUE(pkgconf_client_get_unveil_handler(client) == unveil_capture_handler);
 
 	pkgconf_client_free(client);
 }

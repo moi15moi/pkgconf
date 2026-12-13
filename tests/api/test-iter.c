@@ -116,8 +116,8 @@ test_iter_delete(void)
 
 	pkgconf_node_delete(node, &list);
 	TEST_ASSERT_EQ(list.length, 0);
-	TEST_ASSERT_EQ(list.head, NULL);
-	TEST_ASSERT_EQ(list.tail, NULL);
+	TEST_ASSERT_NULL(list.head);
+	TEST_ASSERT_NULL(list.tail);
 
 	free_node(node);
 
@@ -156,8 +156,8 @@ test_iter_splice(void)
 	pkgconf_list_splice(&list2, &list);
 	TEST_ASSERT_EQ(list.length, 0);
 	TEST_ASSERT_EQ(list2.length, 3);
-	TEST_ASSERT_EQ(list.head, NULL);
-	TEST_ASSERT_EQ(list.head, NULL);
+	TEST_ASSERT_NULL(list.head);
+	TEST_ASSERT_NULL(list.tail);
 	TEST_ASSERT_STRCMP_EQ(list2.head->data, "test string 2");
 	TEST_ASSERT_STRCMP_EQ(list2.tail->data, "test string 0");
 

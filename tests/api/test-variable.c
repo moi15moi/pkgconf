@@ -68,7 +68,7 @@ test_variable_get_or_create_returns_existing(void)
 	// A second call with the same key should return the same object, not create a duplicate.
 	pkgconf_variable_t *second = pkgconf_variable_get_or_create(&vars, "libdir");
 	TEST_ASSERT_NONNULL(second);
-	TEST_ASSERT_EQ(first, second);
+	TEST_ASSERT_TRUE(first == second);
 
 	pkgconf_variable_list_free(&vars);
 }
@@ -83,7 +83,7 @@ test_variable_find_present(void)
 
 	pkgconf_variable_t *found = pkgconf_variable_find(&vars, "prefix");
 	TEST_ASSERT_NONNULL(found);
-	TEST_ASSERT_EQ(created, found);
+	TEST_ASSERT_TRUE(created == found);
 
 	pkgconf_variable_list_free(&vars);
 }
