@@ -169,15 +169,15 @@ test_iter_pop(void)
 {
 	pkgconf_list_t list = PKGCONF_LIST_INITIALIZER;
 	pkgconf_node_t *node = NULL;
-	char check_string[24];
-	int i = 0;
+	char check_string[48];
+	size_t i;
 
 	populate_list(&list, 20, false);
 
 	for (i = 0; i < 20; i ++)
 	{
 		pkgconf_node_pop(&node, &list);
-		snprintf(check_string, 24, "test string %d", i);
+		snprintf(check_string, sizeof(check_string), "test string " SIZE_FMT_SPECIFIER, i);
 		TEST_ASSERT_NONNULL(node);
 		TEST_ASSERT_STRCMP_EQ(node->data, check_string);
 		TEST_ASSERT_EQ(list.length, (19-i));
@@ -190,15 +190,15 @@ test_iter_shift(void)
 {
 	pkgconf_list_t list = PKGCONF_LIST_INITIALIZER;
 	pkgconf_node_t *node = NULL;
-	char check_string[24];
-	int i = 0;
+	char check_string[48];
+	size_t i;
 
 	populate_list(&list, 20, false);
 
-	for (i = 19; i >= 0; i --)
+	for (i = 20; i-- > 0; )
 	{
 		pkgconf_node_shift(&node, &list);
-		snprintf(check_string, 24, "test string %d", i);
+		snprintf(check_string, sizeof(check_string), "test string " SIZE_FMT_SPECIFIER, i);
 		TEST_ASSERT_NONNULL(node);
 		TEST_ASSERT_STRCMP_EQ(node->data, check_string);
 		TEST_ASSERT_EQ(list.length, i);
